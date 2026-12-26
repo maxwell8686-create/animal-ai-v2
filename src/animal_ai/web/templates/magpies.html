@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Magpie IDs - Animal AI v2</title>
+  <link rel="stylesheet" href="/static/dashboard.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Magpie IDs</h1>
+      <p>Inspect one Australian Magpie individual at a time</p>
+    </div>
+    <div class="header-actions">
+      <a class="button-link" href="/">Dashboard</a>
+    </div>
+  </header>
+
+  <main class="magpie-page">
+    <section class="magpie-compare-section">
+      <div class="panel-subhead">
+        <h2>AI Predicted Merges</h2>
+        <button id="refresh-ai-merges" type="button">Refresh predictions</button>
+      </div>
+      <div id="ai-merge-comparisons" aria-live="polite">Loading predictions...</div>
+    </section>
+
+    <section class="magpie-compare-section">
+      <div class="panel-subhead">
+        <h2>Compare Sequential IDs</h2>
+        <button id="refresh-comparisons" type="button">Refresh comparisons</button>
+      </div>
+      <div class="toolbar">
+        <label>Start at <select id="comparison-start" aria-label="Start comparison at magpie ID"></select></label>
+      </div>
+      <div id="magpie-comparisons" aria-live="polite">Loading comparisons...</div>
+    </section>
+
+    <section class="magpie-picker">
+      <h2>Select Magpie</h2>
+      <div class="toolbar">
+        <input id="magpie-search" placeholder="Search ID" aria-label="Search magpie IDs">
+        <select id="magpie-select" aria-label="Select magpie ID"></select>
+      </div>
+      <div id="magpie-list" aria-live="polite">Loading...</div>
+    </section>
+
+    <section class="magpie-detail">
+      <div id="magpie-summary" aria-live="polite">
+        <div class="empty-state">Choose a magpie ID to inspect its photos.</div>
+      </div>
+      <div id="magpie-gallery" class="magpie-gallery" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script src="/static/magpies.js"></script>
+</body>
+</html>
+

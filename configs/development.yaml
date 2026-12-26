@@ -1,0 +1,43 @@
+# Start with the repository-local input folder.
+input_roots:
+  - "data/incoming"
+
+scan_filter:
+  modified_date: yesterday
+  start_hour: 6
+  end_hour: 18
+
+video_extensions:
+  - ".mp4"
+  - ".avi"
+  - ".mov"
+  - ".mkv"
+  - ".m2ts"
+  - ".mts"
+
+paths:
+  database: data/animal_ai.db
+  output_root: data/output
+  known_species_root: data/known_species
+  model: models/yolov8n.pt
+
+detection:
+  device: cuda
+  confidence: 0.50
+  image_size: 640
+  batch_size: 4
+  iou: 0.45
+  frame_stride: 3
+  jpeg_quality: 90
+  min_box_side_px: 12
+  min_box_area_ratio: 0.0004
+  duplicate_iou: 0.82
+  duplicate_frame_window: 9
+  crop_padding_ratio: 0.15
+  labels:
+    - bird
+    - cat
+    - dog
+    - possum
+
+

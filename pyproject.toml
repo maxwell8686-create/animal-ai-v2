@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "animal-ai-v2"
+version = "0.1.0"
+description = "A species-agnostic wildlife video detection and registry pipeline."
+requires-python = ">=3.11"
+dependencies = [
+  "Flask>=3.0",
+  "numpy>=1.26",
+  "opencv-python>=4.10",
+  "pydantic>=2.8",
+  "PyYAML>=6.0",
+  "torch>=2.5",
+  "torchvision>=0.20",
+  "ultralytics>=8.3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.2", "ruff>=0.6"]
+
+[project.scripts]
+animal-ai = "animal_ai.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/animal_ai"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+

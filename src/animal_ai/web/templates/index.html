@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Animal AI v2</title>
+  <link rel="stylesheet" href="/static/dashboard.css?v=20261116-animals">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Animal AI v2</h1>
+      <p>Human-confirmed wildlife review</p>
+    </div>
+    <div class="header-actions">
+      <a class="button-link dashboard-link" href="#dashboard-overview">Dashboard</a>
+      <a class="button-link" href="#magpie-review">Magpie IDs</a>
+      <a class="button-link secondary-link" href="#all-animals">All Animals</a>
+      <span id="scanner-state" class="status-pill">Idle</span>
+      <button id="fast-scan" class="fast-action" type="button">Fast scan</button>
+      <button id="scan">Start scan</button>
+      <button id="full-rescan" class="secondary-action" type="button">Full rescan</button>
+      <button id="stop-scan" class="stop-action" type="button" style="display:none;">Stop scanning</button>
+    </div>
+  </header>
+
+  <section id="dashboard-overview" aria-label="Dashboard overview">
+    <section id="metrics" aria-live="polite"></section>
+
+    <section class="visuals">
+      <div class="charts">
+        <div class="chart-card">
+          <h3>Unreviewed vs Reviewed</h3>
+          <canvas id="reviewGauge" width="200" height="140" aria-label="Review gauge"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Species distribution</h3>
+          <canvas id="labelsChart" width="300" height="140" aria-label="Species distribution chart"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Recent unreviewed trend</h3>
+          <canvas id="recentChart" width="400" height="140" aria-label="Recent trend"></canvas>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <section class="grid dashboard-grid">
+    <article class="queue-panel">
+      <h2>Review queue</h2>
+      <div class="toolbar">
+        <input id="search" placeholder="Search label or note" aria-label="Search detections">
+        <select id="filter-label">
+          <option value="">All labels</option>
+        </select>
+        <select id="filter-species">
+          <option value="">All species</option>
+        </select>
+        <label>Per page <select id="per-page"><option>10</option><option selected>20</option><option>50</option></select></label>
+        <button id="batch-accept-identities" type="button">Batch accept 90% IDs</button>
+        <button id="fix-detector-mistakes" type="button">Fix likely magpie mistakes</button>
+      </div>
+      <div class="mistake-panel">
+        <div class="panel-subhead">
+          <h3>Detector mistakes</h3>
+          <span>Magpies labelled cat/dog</span>
+        </div>
+        <div id="detector-mistakes" aria-live="polite">Loading...</div>
+      </div>
+      <div id="queue" aria-live="polite">Loading...</div>
+      <div class="pagination" id="pagination"></div>
+    </article>
+    <article id="all-animals" class="animals-panel">
+      <h2>Tracked animals</h2>
+      <div id="animal-overview" class="animal-overview" aria-label="Animal collection summary"></div>
+      <div class="magpie-panel">
+        <div class="panel-subhead">
+          <h3>Magpie IDs</h3>
+          <button id="review-unknown-birds" type="button">Review unknown birds</button>
+        </div>
+        <div id="magpie-ids" aria-live="polite">Loading...</div>
+        <div id="unknown-birds" aria-live="polite"></div>
+      </div>
+      <div class="toolbar animal-toolbar">
+        <input id="animal-search" placeholder="Search tracked animals" aria-label="Search tracked animals">
+        <select id="animal-species-filter" aria-label="Filter tracked animals by species">
+          <option value="">All species</option>
+        </select>
+        <select id="animal-sort" aria-label="Sort tracked animals">
+          <option value="last_seen" selected>Sort by last seen</option>
+          <option value="visits">Sort by visits</option>
+          <option value="name">Sort by name</option>
+        </select>
+      </div>
+      <div id="animal-quick-filters" class="quick-filters" aria-label="Tracked animal quick filters"></div>
+      <div id="known-animals" aria-live="polite">Loading...</div>
+      <div id="animal-identity" class="identity-panel" aria-live="polite">
+        <div class="empty-state">Select a tracked animal to view its identity summary, visits, age, and sex.</div>
+      </div>
+    </article>
+    <article class="logs-panel">
+      <h2>Learning</h2>
+      <div id="learning-panel" class="learning-panel" aria-live="polite">Loading...</div>
+      <h2>Scan logs</h2>
+      <div class="scan-logs-extended">
+        <div class="scan-chart">
+          <canvas id="scanProgressChart" width="300" height="140" aria-label="Scan progress chart"></canvas>
+        </div>
+        <div class="scan-logs">
+          <div class="sse-header">
+            SSE: <span id="sse-indicator">Disconnected</span>
+          </div>
+
+          <section id="scan-header" class="scan-section">
+            <div class="scan-status"><b>Status:</b> <span id="scan-status-text">Idle</span></div>
+            <div class="scan-meta">
+              <span><b>Started:</b> <span id="scan-started">-</span></span>
+              <span><b>Source:</b> <span id="scan-source">-</span></span>
+              <span><b>Mode:</b> <span id="scan-mode">-</span></span>
+            </div>
+          </section>
+
+          <section id="overall-progress" class="scan-section">
+            <h4>Overall Progress</h4>
+            <div class="scan-progress-bar-outer" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+              <div class="scan-progress-fill" id="scan-progress-fill" style="width:0%"></div>
+            </div>
+            <div class="progress-meta">
+              <div id="overall-count">0 / 0 videos</div>
+              <div id="overall-percent">0%</div>
+              <div id="overall-current-video">Current: -</div>
+            </div>
+          </section>
+
+          <section id="current-video" class="scan-section">
+            <h4>Current Video</h4>
+            <div id="current-video-name">-</div>
+            <div id="current-video-frames">Frames: 0 / 0</div>
+            <div id="current-video-fps">FPS: -</div>
+            <div id="current-video-duration">Duration: -</div>
+            <div id="current-video-percent">Processing: 0%</div>
+          </section>
+
+          <section id="results-counters" class="scan-section">
+            <h4>Results</h4>
+            <div id="results-list" class="results-list">Loading...</div>
+          </section>
+
+          <section id="performance" class="scan-section">
+            <h4>Performance</h4>
+            <div id="perf-fps">Current FPS: -</div>
+            <div id="perf-avg-fps">Average FPS: -</div>
+            <div id="perf-vpm">Videos/min: -</div>
+            <div id="perf-elapsed">Elapsed: -</div>
+            <div id="perf-eta">ETA: Calculating...</div>
+          </section>
+
+          <section id="live-events" class="scan-section">
+            <h4>Live Event Log</h4>
+            <div id="logs-list" class="logs-list" aria-live="polite"></div>
+          </section>
+
+          <pre id="logs" style="display:none"></pre>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <main id="magpie-review" class="magpie-page">
+    <section class="magpie-compare-section">
+      <div class="panel-subhead">
+        <h2>Magpie AI Predicted Merges</h2>
+        <button id="refresh-ai-merges" type="button">Refresh predictions</button>
+      </div>
+      <div id="ai-merge-comparisons" aria-live="polite">Loading predictions...</div>
+    </section>
+
+    <section class="magpie-compare-section">
+      <div class="panel-subhead">
+        <h2>Compare Sequential Magpie IDs</h2>
+        <button id="refresh-comparisons" type="button">Refresh comparisons</button>
+      </div>
+      <div class="toolbar">
+        <label>Start at <select id="comparison-start" aria-label="Start comparison at magpie ID"></select></label>
+      </div>
+      <div id="magpie-comparisons" aria-live="polite">Loading comparisons...</div>
+    </section>
+
+    <section class="magpie-picker">
+      <h2>Select Magpie</h2>
+      <div class="toolbar">
+        <input id="magpie-search" placeholder="Search ID" aria-label="Search magpie IDs">
+        <select id="magpie-select" aria-label="Select magpie ID"></select>
+      </div>
+      <div id="magpie-list" aria-live="polite">Loading...</div>
+    </section>
+
+    <section class="magpie-detail">
+      <div id="magpie-summary" aria-live="polite">
+        <div class="empty-state">Choose a Magpie ID to inspect its photos.</div>
+      </div>
+      <div id="magpie-gallery" class="magpie-gallery" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <dialog id="review" role="dialog" aria-modal="true" aria-labelledby="review-heading">
+    <button class="close" type="button" aria-label="Close review dialog">x</button>
+    <h2 id="review-heading">Confirm this detection</h2>
+    <img id="crop" alt="Detected crop" tabindex="0" role="img">
+    <p id="candidate"></p>
+    <label>Species <select id="species" aria-label="Confirmed species"></select></label>
+    <label>Assign animal <select id="animal" aria-label="Assign to known animal"></select></label>
+    <label>Individual ID <input id="individual_code" placeholder="Optional individual code"></label>
+    <div class="trait-row">
+      <label>Age <input id="age" placeholder="Adult / Juvenile / unknown"></label>
+      <label>Sex <input id="sex" placeholder="Male / Female / unknown"></label>
+    </div>
+    <div id="references"></div>
+    <label>Note <input id="note"></label>
+    <div class="actions">
+      <button id="accept" class="good" type="button">Confirm selected species</button>
+      <button id="reject" class="bad" type="button">Not an animal / reject detection</button>
+      <button id="use-suggestion" type="button">Confirm suggested match</button>
+      <button id="reference" type="button">Use this crop as a known-species reference</button>
+    </div>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="/static/dashboard.js?v=20261116-animals2"></script>
+  <script src="/static/magpies.js"></script>
+  <!-- Lightweight inline poller as a fallback to ensure Scan Logs update even if
+       the external dashboard.js is cached. This updates logs and scanner state. -->
+  <script>
+    (function(){
+      async function pollLogs(){
+        try{
+          const resp = await fetch('/api/status', { cache: 'no-store' });
+          if(!resp.ok) return;
+          const status = await resp.json();
+          const videoStatus = status.video_status || {};
+          const currentVideo = status.current_video || null;
+          const scanning = Boolean(status.scanning);
+          const dbScanText = currentVideo
+            ? `Current video: ${currentVideo.name}\nFrame: ${currentVideo.last_frame_scanned || 0}/${currentVideo.frame_count || '?'}\nVideos: ${videoStatus.complete || 0} complete, ${videoStatus.processing || 0} processing, ${videoStatus.failed || 0} failed`
+            : `Videos: ${videoStatus.complete || 0} complete, ${videoStatus.processing || 0} processing, ${videoStatus.failed || 0} failed`;
+          const events = Array.isArray(status.events) ? status.events : [];
+          const scanText = events.length ? `${dbScanText}\n\n${events.join('\n')}` : dbScanText;
+          const logsEl = document.querySelector('#logs');
+          if(logsEl) logsEl.textContent = `${scanText}`;
+          const scannerState = document.querySelector('#scanner-state');
+          if(scannerState) scannerState.textContent = scanning ? 'Scanning...' : 'Idle';
+        }catch(e){ console.debug('pollLogs failed', e); }
+      }
+      // run immediately and poll every 2s
+      pollLogs();
+      setInterval(pollLogs, 2000);
+    })();
+  </script>
+</body>
+</html>
+

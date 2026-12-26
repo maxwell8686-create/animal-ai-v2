@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>All Animals - Animal AI v2</title>
+  <link rel="stylesheet" href="/static/dashboard.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>All Animals</h1>
+      <p>Review every tracked animal by species</p>
+    </div>
+    <div class="header-actions">
+      <a class="button-link" href="/">Dashboard</a>
+      <a class="button-link secondary-link" href="/magpies">Magpie IDs</a>
+    </div>
+  </header>
+
+  <main class="animals-page">
+    <section class="animal-browser">
+      <div class="panel-subhead">
+        <h2>Tracked Animals</h2>
+        <span id="animal-page-count">Loading...</span>
+      </div>
+      <div class="toolbar">
+        <input id="all-animal-search" placeholder="Search animal, species, age, date" aria-label="Search animals">
+        <select id="all-animal-species" aria-label="Filter by species">
+          <option value="">All species</option>
+        </select>
+        <select id="all-animal-sort" aria-label="Sort animals">
+          <option value="last_seen" selected>Sort by last seen</option>
+          <option value="detections">Sort by detections</option>
+          <option value="species">Sort by species</option>
+          <option value="name">Sort by name</option>
+        </select>
+      </div>
+      <div id="all-animal-groups" aria-live="polite">Loading...</div>
+    </section>
+
+    <section class="animal-detail">
+      <div class="panel-subhead">
+        <h2>Unclassified Birds</h2>
+        <span id="unclassified-count">Loading...</span>
+      </div>
+      <div class="toolbar">
+        <select id="bird-target-species" aria-label="Target bird species"></select>
+        <button id="reset-selected-species" class="secondary-action" type="button">Reset selected species</button>
+      </div>
+      <div id="unclassified-birds" class="unclassified-grid" aria-live="polite">Loading...</div>
+      <div id="all-animal-detail" aria-live="polite">
+        <div class="empty-state">Select an animal to inspect its visits and learning examples.</div>
+      </div>
+      <div id="all-animal-gallery" class="magpie-gallery" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script src="/static/animals.js"></script>
+</body>
+</html>
+
